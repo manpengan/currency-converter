@@ -1,0 +1,3 @@
+<button class="source" aria-label="复制汇率数据来源 ExchangeRate-API 的网址" bindtap="copySource">
+  数据来源 · ExchangeRate-API <text class="copy">复制链接</text>
+</button>

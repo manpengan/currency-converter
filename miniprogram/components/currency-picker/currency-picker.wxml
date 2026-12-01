@@ -1,20 +1,32 @@
-<view class="picker-mask" wx:if="{{show}}" bindtap="handleMaskTap">
-  <view class="picker-sheet" catchtap="preventBubble">
+<view class="picker-layer" wx:if="{{show}}">
+  <view class="picker-mask" bindtap="handleClose" catchtouchmove="stopPropagation"></view>
+  <view class="picker-sheet" aria-role="dialog" aria-label="{{mode === 'country' ? '选择国家或地区' : '选择币种'}}">
     <view class="sheet-header">
-      <text class="sheet-title">选择货币</text>
-      <text class="sheet-close" bindtap="handleClose">✕</text>
+      <text class="sheet-title">{{mode === 'country' ? '选择国家或地区' : '选择币种'}}</text>
+      <button class="sheet-close" bindtap="handleClose" aria-label="关闭选择器">关闭</button>
     </view>
-    <scroll-view class="sheet-scroll" scroll-y enhanced show-scrollbar="{{false}}">
-      <view
-        class="sheet-item {{index === current ? 'sheet-item-active' : ''}}"
-        wx:for="{{list}}"
-        wx:key="index"
-        data-index="{{index}}"
-        bindtap="handleSelect"
-      >
-        <text class="item-text">{{item}}</text>
-        <text class="item-check" wx:if="{{index === current}}">✓</text>
+    <input class="sheet-search" value="{{query}}" bindinput="handleQuery" maxlength="64"
+      placeholder="搜索国家、地区、币种或代码" placeholder-class="search-placeholder"
+      confirm-type="search" aria-label="搜索国家、地区、币种或代码" />
+    <view class="sheet-tabs">
+      <button class="sheet-tab {{mode === 'currency' ? 'tab-selected' : ''}}" data-mode="currency" bindtap="handleMode">按币种</button>
+      <button class="sheet-tab {{mode === 'country' ? 'tab-selected' : ''}}" data-mode="country" bindtap="handleMode">按国家或地区</button>
+    </view>
+    <scroll-view class="sheet-scroll" scroll-y="{{true}}" scroll-into-view="{{topAnchor}}" lower-threshold="100"
+      bindscrolltolower="handleMore" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view id="{{topAnchor}}"></view>
+      <view class="sheet-item {{item.code === current ? 'item-selected' : ''}}" wx:for="{{rows}}"
+        wx:key="key" data-code="{{item.code}}" bindtap="handleSelect" aria-role="button"
+        aria-label="{{item.name}}，{{item.code}}，{{item.description}}">
+        <text class="item-code">{{item.code}}</text>
+        <view class="item-body">
+          <text class="item-name">{{item.name}}</text>
+          <text class="item-caption">{{item.description}}</text>
+        </view>
+        <text class="item-current" wx:if="{{item.code === current}}">已选</text>
+        <text class="item-favorite" wx:elif="{{item.favorite}}">常用</text>
       </view>
+      <view wx:if="{{!rows.length}}" class="sheet-empty">没有匹配的国家、地区或币种</view>
     </scroll-view>
   </view>
 </view>

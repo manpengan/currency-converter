@@ -1,0 +1,4 @@
+{
+  "light": { "paper": "#F5F6F1", "navText": "black", "refreshText": "dark" },
+  "dark": { "paper": "#12211E", "navText": "white", "refreshText": "light" }
+}

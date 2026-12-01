@@ -1,65 +1,119 @@
-/**
- * 主流货币配置（约 30 种）
- * flag: emoji 国旗
- * code: ISO 4217 货币代码
- * name: 中文名
- */
-const CURRENCIES = [
-  { flag: '🇨🇳', code: 'CNY', name: '人民币' },
-  { flag: '🇺🇸', code: 'USD', name: '美元' },
-  { flag: '🇪🇺', code: 'EUR', name: '欧元' },
-  { flag: '🇬🇧', code: 'GBP', name: '英镑' },
-  { flag: '🇯🇵', code: 'JPY', name: '日元' },
-  { flag: '🇰🇷', code: 'KRW', name: '韩元' },
-  { flag: '🇭🇰', code: 'HKD', name: '港币' },
-  { flag: '🇹🇼', code: 'TWD', name: '新台币' },
-  { flag: '🇲🇴', code: 'MOP', name: '澳门元' },
-  { flag: '🇸🇬', code: 'SGD', name: '新加坡元' },
-  { flag: '🇦🇺', code: 'AUD', name: '澳元' },
-  { flag: '🇨🇦', code: 'CAD', name: '加元' },
-  { flag: '🇳🇿', code: 'NZD', name: '新西兰元' },
-  { flag: '🇹🇭', code: 'THB', name: '泰铢' },
-  { flag: '🇲🇾', code: 'MYR', name: '马来西亚林吉特' },
-  { flag: '🇵🇭', code: 'PHP', name: '菲律宾比索' },
-  { flag: '🇮🇩', code: 'IDR', name: '印尼盾' },
-  { flag: '🇻🇳', code: 'VND', name: '越南盾' },
-  { flag: '🇮🇳', code: 'INR', name: '印度卢比' },
-  { flag: '🇷🇺', code: 'RUB', name: '俄罗斯卢布' },
-  { flag: '🇧🇷', code: 'BRL', name: '巴西雷亚尔' },
-  { flag: '🇲🇽', code: 'MXN', name: '墨西哥比索' },
-  { flag: '🇿🇦', code: 'ZAR', name: '南非兰特' },
-  { flag: '🇹🇷', code: 'TRY', name: '土耳其里拉' },
-  { flag: '🇸🇦', code: 'SAR', name: '沙特里亚尔' },
-  { flag: '🇦🇪', code: 'AED', name: '阿联酋迪拉姆' },
-  { flag: '🇨🇭', code: 'CHF', name: '瑞士法郎' },
-  { flag: '🇸🇪', code: 'SEK', name: '瑞典克朗' },
-  { flag: '🇩🇰', code: 'DKK', name: '丹麦克朗' },
-  { flag: '🇳🇴', code: 'NOK', name: '挪威克朗' },
-];
+const { currencyRows, countryRows } = require('./country-data');
 
-const CURRENCY_MAP = {};
-CURRENCIES.forEach((c) => {
-  CURRENCY_MAP[c.code] = c;
-});
+const currencyAliases = {
+  CNY: ['RMB', '人民币元', 'renminbi'], USD: ['美金', '美圆', 'dollar'],
+  EUR: ['欧元区', '歐元區', 'eurozone'], GBP: ['pound sterling'],
+  JPY: ['日圆', '日幣', '日币', '日圓', 'yen'], KRW: ['韩币', '韓幣', '韓元'],
+  HKD: ['港元', '港幣'], TWD: ['台币', '台幣', '臺幣', '新臺幣', 'NTD'],
+  MOP: ['澳门币', '澳門幣'], SGD: ['新币', '新幣', '星币', '星幣'],
+  MYR: ['马币', '馬幣'], IDR: ['印尼卢比', '印尼盧比'], AUD: ['澳币', '澳幣'],
+};
+const countryAliases = {
+  CN: ['中国大陆', '中國大陸', 'PRC'], US: ['USA', 'U.S.', 'America', '美国', '美國'],
+  GB: ['UK', 'U.K.', 'Britain', 'Great Britain'], TW: ['臺灣', '台湾地区', '台灣地區'],
+  HK: ['香港', 'Hong Kong'], MO: ['澳门', '澳門', 'Macau', 'Macao'], AE: ['UAE'],
+  KR: ['南韩', '南韓', 'South Korea'], TR: ['Turkey'], CZ: ['Czech Republic'],
+};
+
+function normalize(value) {
+  const text = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  const folded = text.normalize ? text.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : text;
+  return folded.replace(/[.’']/g, '').replace(/\s+/g, ' ');
+}
+
+function searchTerms(...fields) {
+  return fields.filter(Boolean).map(normalize);
+}
+
+const COUNTRIES = countryRows.map(([code, name, traditional, english, tenders]) => ({
+  code, name, english, currencies: tenders.split(' '),
+  terms: searchTerms(code, name, traditional, english, ...(countryAliases[code] || [])),
+}));
+const CURRENCIES = currencyRows.map(([code, name, , , digits]) => ({ code, name, digits }));
+const CURRENCY_MAP = Object.fromEntries(CURRENCIES.map(currency => [currency.code, currency]));
+
+const currencyIndex = currencyRows.map(([code, name, traditional, english, , alternative], index) => ({
+  code, name, english, index,
+  terms: searchTerms(code, name, traditional, english, alternative, ...(currencyAliases[code] || [])),
+  countries: COUNTRIES.filter(country => country.currencies.includes(code)),
+}));
 
 function getCurrency(code) {
-  return CURRENCY_MAP[code] || null;
+  return typeof code === 'string' && Object.prototype.hasOwnProperty.call(CURRENCY_MAP, code)
+    ? CURRENCY_MAP[code] : null;
+}
+
+// Exact codes and names precede prefixes, which precede substring matches.
+function rank(terms, query) {
+  if (terms.includes(query)) return 0;
+  if (terms.some(term => term.startsWith(query))) return 1;
+  return terms.some(term => term.includes(query)) ? 2 : Infinity;
+}
+
+function countryMatches(countries, query) {
+  return countries.map(country => ({ country, rank: rank(country.terms, query) }))
+    .filter(match => Number.isFinite(match.rank))
+    .sort((a, b) => a.rank - b.rank);
+}
+
+function currencyResults(query, favorites) {
+  const search = normalize(query);
+  return currencyIndex.map(currency => {
+    const matches = search ? countryMatches(currency.countries, search) : [];
+    const nameRank = search ? rank(currency.terms, search) : 0;
+    const countryRank = matches.length ? matches[0].rank : Infinity;
+    const description = countryRank <= nameRank && matches.length
+      ? matches.slice(0, 3).map(match => match.country.name).join('、') : currency.english;
+    return {
+      key: currency.code, code: currency.code, name: currency.name, description,
+      rank: Math.min(nameRank, countryRank), index: currency.index,
+      favorite: favorites.includes(currency.code),
+    };
+  }).filter(row => Number.isFinite(row.rank))
+    .sort((a, b) => a.rank - b.rank || Number(b.favorite) - Number(a.favorite) || a.index - b.index);
+}
+
+const currencyOrder = Object.fromEntries(currencyIndex.map(currency => [currency.code, currency.index]));
+
+// Places follow the currency list's own order, and ISO 4217 builds most codes from the
+// issuing country, so that country leads its own currency. The browsable list then opens
+// on 中国 and 美国 rather than on whatever the ISO country codes happen to sort to first.
+function countryResults(query, favorites) {
+  const search = normalize(query);
+  const currencies = Object.fromEntries(currencyIndex.map(currency => [
+    currency.code, search ? rank(currency.terms, search) : 0,
+  ]));
+  const rows = COUNTRIES.reduce((all, country) => {
+    const placeRank = search ? rank(country.terms, search) : 0;
+    const accepted = country.currencies.map(code => ({
+      key: country.code + '-' + code, code, name: country.name, index: currencyOrder[code],
+      issuer: country.code === code.slice(0, 2) ? 0 : 1,
+      description: getCurrency(code).name + ' · ' + country.english,
+      rank: Math.min(placeRank, currencies[code]), favorite: favorites.includes(code),
+    })).filter(row => Number.isFinite(row.rank));
+    return all.concat(accepted);
+  }, []);
+  return rows.sort((a, b) => a.rank - b.rank || a.index - b.index
+    || a.issuer - b.issuer || a.key.localeCompare(b.key));
+}
+
+function getPickerRows(mode, query, favorites = []) {
+  const pinned = Array.isArray(favorites) ? favorites : [];
+  return mode === 'country' ? countryResults(query, pinned) : currencyResults(query, pinned);
+}
+
+function searchCurrencies(query) {
+  if (!normalize(query)) return CURRENCIES;
+  return currencyResults(query, []).map(result => getCurrency(result.code));
 }
 
 function getCurrencyLabel(code) {
-  const c = CURRENCY_MAP[code];
-  if (!c) return code;
-  return `${c.flag} ${c.code} ${c.name}`;
-}
-
-function getPickerData() {
-  return CURRENCIES.map((c) => `${c.flag} ${c.code} ${c.name}`);
+  const currency = getCurrency(code);
+  return currency ? currency.code + ' ' + currency.name : code;
 }
 
 module.exports = {
-  CURRENCIES,
-  CURRENCY_MAP,
-  getCurrency,
-  getCurrencyLabel,
-  getPickerData,
+  CURRENCIES, COUNTRIES, CURRENCY_MAP, getCurrency, getCurrencyLabel,
+  getPickerData: () => CURRENCIES.map(currency => getCurrencyLabel(currency.code)),
+  getPickerRows, searchCurrencies,
 };

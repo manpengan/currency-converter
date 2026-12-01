@@ -1,0 +1,3 @@
+.source:not([size]) { width: 100%; background: transparent; color: var(--muted, #50645d); font-size: 23rpx; line-height: 1.5; font-weight: 400; padding: 18rpx 4rpx; margin: 0; text-align: center; }
+.source::after { border: 0; }
+.copy { color: var(--accent, #006b53); margin-left: 10rpx; }

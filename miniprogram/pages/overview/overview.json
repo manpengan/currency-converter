@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "",
   "enablePullDownRefresh": true,
+  "onReachBottomDistance": 180,
   "usingComponents": {
     "currency-picker": "/components/currency-picker/currency-picker"
   }

@@ -1,0 +1,36 @@
+.fee-page { box-sizing: border-box; padding: 32rpx 32rpx calc(48rpx + env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); min-height: 100vh; }
+.fee-heading { font-size: 52rpx; font-weight: 700; line-height: 1.25; }
+.fee-pair { margin: 8rpx 0 26rpx; color: var(--muted); font-size: 26rpx; }
+.fee-summary { padding: 30rpx; background: var(--soft); border-radius: 28rpx; }
+.fee-summary-label { color: var(--accent); font-weight: 600; font-size: 26rpx; }
+.fee-net { display: block; color: var(--ink); font-size: 64rpx; font-weight: 700; line-height: 1.2; margin: 12rpx 0 30rpx; overflow-wrap: anywhere; word-break: break-all; }
+/* Long totals step down instead of breaking the decimals onto a line of their own. */
+.fee-net.is-small { font-size: 46rpx; }
+.fee-net.is-tiny { font-size: 34rpx; letter-spacing: 0; }
+.fee-net.is-blank { font-size: 36rpx; font-weight: 600; color: var(--muted); }
+.fee-breakdown { display: grid; grid-template-columns: 1fr 1fr; gap: 20rpx; border-top: 1rpx solid var(--line); padding-top: 18rpx; }
+.fee-stat { display: flex; flex-direction: column; min-width: 0; font-size: 24rpx; color: var(--muted); }
+.fee-value { color: var(--ink); font-weight: 600; font-size: 31rpx; overflow-wrap: anywhere; word-break: break-all; }
+.fee-card { margin-top: 22rpx; border: 1rpx solid var(--line); border-radius: 24rpx; background: var(--surface); padding: 0 28rpx; }
+.fee-row { display: flex; flex-direction: column; padding: 20rpx 0; border-bottom: 1rpx solid var(--line); }
+.fee-last-row { border-bottom: 0; }
+.fee-label { color: var(--ink); font-size: 26rpx; font-weight: 600; }
+.fee-detail { font-size: 24rpx; color: var(--muted); line-height: 1.6; }
+.fee-input { margin-top: 8rpx; color: var(--ink); font-size: 34rpx; height: 56rpx; font-variant-numeric: tabular-nums; }
+.fee-description { margin: 18rpx 2rpx 28rpx; }
+.fee-meta { display: flex; flex-direction: column; gap: 6rpx; margin-bottom: 12rpx; color: var(--muted); font-size: 24rpx; }
+.fee-notice, .fee-error {
+  display: flex; align-items: center; gap: 12rpx;
+  background: var(--alert-bg); color: var(--alert);
+  border-radius: 16rpx; padding: 14rpx 20rpx; line-height: 1.5; font-size: 25rpx;
+}
+.fee-notice { margin: 4rpx 0 20rpx; }
+.notice-mark { flex-shrink: 0; font-size: 26rpx; }
+.fee-error { justify-content: space-between; margin-top: 6rpx; }
+.fee-error-text { flex: 1; min-width: 0; }
+.fee-page .fee-retry {
+  flex-shrink: 0; width: auto; margin: 0; padding: 8rpx 16rpx; border: 0;
+  background: transparent; color: var(--alert); font-size: 25rpx; font-weight: 600; line-height: 1.5;
+}
+.fee-retry::after { border: 0; }
+.fee-retry[disabled] { color: var(--muted); background: transparent; }

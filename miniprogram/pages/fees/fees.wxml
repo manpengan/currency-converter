@@ -1,0 +1,52 @@
+<view class="fee-page">
+  <view wx:if="{{routeError}}" class="fee-notice"><text class="notice-mark" aria-hidden="true">⚠</text><text>{{routeError}}</text></view>
+  <block wx:else>
+    <view class="fee-heading">换汇估算</view>
+    <view class="fee-pair">{{from}} → {{to}}</view>
+
+    <view class="fee-summary">
+      <text class="fee-summary-label">预计实得 · {{to}}</text>
+      <text class="fee-net {{netScale}}">{{received}}</text>
+      <view class="fee-breakdown">
+        <view class="fee-stat"><text>参考金额</text><text class="fee-value">{{referenceAmount}}</text></view>
+        <view class="fee-stat"><text>较参考金额</text><text class="fee-value">{{difference}}</text></view>
+      </view>
+    </view>
+
+    <view class="fee-card">
+      <label class="fee-row" for="fee-amount">
+        <text class="fee-label">换出金额 · {{from}}</text>
+        <input id="fee-amount" class="fee-input" type="digit" value="{{amount}}" placeholder="输入金额"
+          maxlength="18" data-field="amount" bindinput="handleInput"/>
+      </label>
+      <label class="fee-row" for="fee-rate">
+        <text class="fee-label">兑换点报价</text>
+        <text class="fee-detail">每 1 {{from}} 可换多少 {{to}}，留空时按参考价</text>
+        <input id="fee-rate" class="fee-input" type="digit" value="{{customRate}}" placeholder="{{quotePlaceholder}}"
+          maxlength="18" data-field="customRate" bindinput="handleInput"/>
+      </label>
+      <label class="fee-row" for="fee-percent">
+        <text class="fee-label">手续费率 · %</text>
+        <input id="fee-percent" class="fee-input" type="digit" value="{{percent}}" placeholder="0"
+          maxlength="9" data-field="percent" bindinput="handleInput"/>
+      </label>
+      <label class="fee-row fee-last-row" for="fee-fixed">
+        <text class="fee-label">固定手续费 · {{to}}</text>
+        <input id="fee-fixed" class="fee-input" type="digit" value="{{fixed}}" placeholder="0"
+          maxlength="18" data-field="fixed" bindinput="handleInput"/>
+      </label>
+      <view wx:if="{{estimateError}}" class="fee-notice"><text class="notice-mark" aria-hidden="true">⚠</text><text>{{estimateError}}</text></view>
+    </view>
+    <view class="fee-detail fee-description">按兑换点报价换算后，先扣百分比费用，再扣固定费用。预计手续费为 {{feeAmount}} {{to}}。</view>
+    <view class="fee-meta">
+      <text wx:if="{{loading}}">正在获取参考报价…</text>
+      <text wx:if="{{referenceCaption}}">{{referenceCaption}}</text>
+      <text wx:if="{{quoteCaption}}">{{quoteCaption}}</text>
+      <view wx:if="{{quoteError}}" class="fee-error">
+        <text class="fee-error-text">{{quoteError}}</text>
+        <button class="fee-retry" bindtap="retry" disabled="{{loading}}">{{loading ? '更新中' : '重试'}}</button>
+      </view>
+    </view>
+    <quote-source/>
+  </block>
+</view>

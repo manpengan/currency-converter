@@ -1,73 +1,51 @@
-<view class="container">
-  <!-- 控制区 -->
-  <view class="card ctrl-card">
-    <view class="ctrl-top">
-      <text class="ctrl-title">汇率总览</text>
-      <view class="ctrl-badge" wx:if="{{updatedAt}}">
-        <text class="badge-text">{{updatedAt}}</text>
-      </view>
+<view class="page-shell overview">
+  <view class="ov-title">汇率总览</view>
+  <view class="ov-controls">
+    <view class="ov-label">换算金额</view>
+    <view class="ov-control-line">
+      <input class="ov-amount" type="digit" value="{{amount}}" maxlength="16" placeholder="输入金额"
+        aria-label="换算金额" bindinput="handleAmountInput" />
+      <button class="ov-base" bindtap="openBasePicker" aria-label="选择基准货币，当前{{baseName}} {{from}}">
+        <text>{{from}}</text><text class="ov-chevron">⌄</text>
+      </button>
     </view>
-
-    <view class="ctrl-row">
-      <text class="ctrl-label">基准货币</text>
-      <view class="ctrl-chip" bindtap="openBasePicker">
-        <text class="chip-text">{{pickerData[baseIndex]}}</text>
-        <text class="chip-arrow">›</text>
-      </view>
+    <view class="ov-status" wx:if="{{status}}">
+      <text wx:if="{{status === 'cached'}}">缓存报价 · </text><text>{{updatedAt ? '报价 ' + updatedAt : '报价时间未知'}}</text>
     </view>
-
-    <view class="ctrl-row">
-      <text class="ctrl-label">换算金额</text>
-      <input
-        class="ctrl-input"
-        type="digit"
-        value="{{amount}}"
-        bindinput="handleAmountInput"
-        placeholder="100"
-        placeholder-class="ctrl-placeholder"
-      />
+    <view class="ov-status" wx:elif="{{loading}}">正在获取报价…</view>
+    <view class="ov-error" wx:if="{{error}}">
+      <text>{{error}}</text><button bindtap="retry" class="ov-retry">重试</button>
     </view>
   </view>
 
-  <!-- 错误 -->
-  <view class="card error-card" wx:if="{{error}}">
-    <text class="error-text">{{error}}</text>
+  <view class="ov-list-heading">
+    <text class="ov-subtitle">{{search ? '搜索结果' : '全部币种'}}</text>
+    <text class="ov-total">{{count}} 种</text>
   </view>
-
-  <!-- 加载 -->
-  <view class="loading-wrap" wx:if="{{loading}}">
-    <view class="loading-dot"></view>
-    <text class="loading-text">加载中</text>
+  <view class="ov-searchbox">
+    <view class="ov-search-icon" aria-hidden="true"></view>
+    <input class="ov-search" value="{{search}}" placeholder="搜索币种或国家 / 地区" maxlength="60"
+      confirm-type="search" aria-label="搜索币种或国家地区" bindinput="changeSearch"/>
+    <button wx:if="{{search}}" class="ov-clear" aria-label="清空搜索" bindtap="clearSearch">清除</button>
   </view>
-
-  <!-- 列表 -->
-  <view class="list-wrap" wx:if="{{list.length}}">
-    <view
-      class="card rate-row"
-      wx:for="{{list}}"
-      wx:key="code"
-    >
-      <view class="row-left">
-        <view class="flag-circle">
-          <text class="flag-emoji">{{item.flag}}</text>
-        </view>
-        <view class="row-info">
-          <text class="row-code">{{item.code}}</text>
-          <text class="row-name">{{item.name}}</text>
-        </view>
+  <view class="ov-list" wx:if="{{rows.length}}">
+    <view class="ov-row" wx:for="{{rows}}" wx:key="code">
+      <button class="ov-pin {{item.favorite ? 'ov-pinned' : ''}}" data-code="{{item.code}}" bindtap="togglePinned"
+        aria-label="{{item.favorite ? '从常用移除' : '添加到常用'}} {{item.code}}">{{item.favorite ? '★' : '☆'}}</button>
+      <view class="ov-identity">
+        <text class="ov-code">{{item.code}}</text>
+        <text class="ov-name">{{item.name}}</text>
       </view>
-      <view class="row-right">
-        <text class="row-value">{{item.converted}}</text>
-        <text class="row-unit">1 = {{item.unitRate}}</text>
+      <view class="ov-result">
+        <text class="ov-value">{{item.converted}}</text>
+        <text class="ov-unit" wx:if="{{item.unitRate}}">1 {{from}} = {{item.unitRate}} {{item.code}}</text>
+        <text class="ov-unit" wx:elif="{{!loading}}">暂无报价</text>
       </view>
     </view>
   </view>
+  <view class="ov-empty" wx:else>没有匹配的币种</view>
+  <button class="ov-more" wx:if="{{rows.length < count}}" bindtap="loadMore">显示更多币种</button>
+  <quote-source/>
 </view>
-
-<currency-picker
-  show="{{showPicker}}"
-  list="{{pickerData}}"
-  current="{{baseIndex}}"
-  bind:select="handlePickerSelect"
-  bind:close="handlePickerClose"
-/>
+<currency-picker show="{{showPicker}}" current="{{from}}" favorites="{{favorites}}"
+  bind:select="handlePickerSelect" bind:close="handlePickerClose"/>
