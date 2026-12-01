@@ -15,7 +15,7 @@
     <scroll-view class="sheet-scroll" scroll-y="{{true}}" scroll-into-view="{{topAnchor}}" lower-threshold="100"
       bindscrolltolower="handleMore" enhanced="{{true}}" show-scrollbar="{{false}}">
       <view id="{{topAnchor}}"></view>
-      <view class="sheet-item {{item.code === current ? 'item-selected' : ''}}" wx:for="{{rows}}"
+      <view class="sheet-item {{item.key === selectedKey ? 'item-selected' : ''}}" wx:for="{{rows}}"
         wx:key="key" data-code="{{item.code}}" bindtap="handleSelect" aria-role="button"
         aria-label="{{item.name}}，{{item.code}}，{{item.description}}">
         <text class="item-code">{{item.code}}</text>
@@ -23,7 +23,7 @@
           <text class="item-name">{{item.name}}</text>
           <text class="item-caption">{{item.description}}</text>
         </view>
-        <text class="item-current" wx:if="{{item.code === current}}">已选</text>
+        <text class="item-current" wx:if="{{item.key === selectedKey}}">已选</text>
         <text class="item-favorite" wx:elif="{{item.favorite}}">常用</text>
       </view>
       <view wx:if="{{!rows.length}}" class="sheet-empty">没有匹配的国家、地区或币种</view>

@@ -86,3 +86,27 @@ test('the browsable place list follows the currency order and leads with the iss
   assert.ok(at('GB-GBP') < at('AC-SHP'));
   assert.equal(new Set(rows.map(row => row.key)).size, rows.length);
 });
+
+test('only one place is marked as chosen when several of them share the currency', () => {
+  const module = '../miniprogram/components/currency-picker/currency-picker';
+  let definition;
+  const previous = global.Component;
+  try {
+    global.Component = component => { definition = component; };
+    delete require.cache[require.resolve(module)];
+    require(module);
+  } finally {
+    if (previous === undefined) delete global.Component;
+    else global.Component = previous;
+  }
+  const instance = {
+    ...definition.methods,
+    data: { ...definition.data, initialMode: 'country', show: true, current: 'USD', favorites: [] },
+    setData(updates) { this.data = { ...this.data, ...updates }; },
+    triggerEvent() {},
+  };
+  definition.observers.show.call(instance, true);
+  assert.equal(instance.data.selectedKey, 'US-USD');
+  assert.ok(instance.data.rows.filter(row => row.code === 'USD').length > 1);
+  assert.equal(instance.data.rows.filter(row => row.key === instance.data.selectedKey).length, 1);
+});

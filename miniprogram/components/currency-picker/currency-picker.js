@@ -9,7 +9,7 @@ Component({
     initialMode: { type: String, value: 'currency' },
     favorites: { type: Array, value: [] },
   },
-  data: { mode: 'currency', query: '', rows: [], topAnchor: 'picker-top-a' },
+  data: { mode: 'currency', query: '', rows: [], topAnchor: 'picker-top-a', selectedKey: '' },
 
   observers: {
     show(open) {
@@ -24,7 +24,13 @@ Component({
     showResults(mode, query) {
       this.matches = getPickerRows(mode, query, this.data.favorites);
       const topAnchor = this.data.topAnchor === 'picker-top-a' ? 'picker-top-b' : 'picker-top-a';
-      this.setData({ mode, query, rows: this.matches.slice(0, BATCH_SIZE), topAnchor });
+      // Every place sharing the chosen currency would otherwise read as 已选; mark only
+      // the first, which the place order puts on the currency's own issuing country.
+      const selected = this.matches.find(row => row.code === this.data.current);
+      this.setData({
+        mode, query, topAnchor, selectedKey: selected ? selected.key : '',
+        rows: this.matches.slice(0, BATCH_SIZE),
+      });
     },
     handleQuery(event) {
       this.showResults(this.data.mode, event.detail.value);
